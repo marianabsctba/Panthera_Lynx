@@ -53,6 +53,7 @@ async def _apelidos(cliente: ClienteDeColeta, alvo: Alvo) -> Saida:
     saida = Saida()
     contagem: dict[str, int] = {}
     incertos = []
+    ausentes = []
     for c in checagens:
         contagem[c.resultado] = contagem.get(c.resultado, 0) + 1
         if c.resultado == "encontrado":
@@ -61,7 +62,10 @@ async def _apelidos(cliente: ClienteDeColeta, alvo: Alvo) -> Saida:
             )
         elif c.resultado == "incerto":
             incertos.append(f"{c.site.nome} ({c.motivo})")
-    saida.resumo = {"checagens": len(checagens), **contagem, "incertos": incertos}
+        elif c.resultado == "ausente":
+            # Guardado para o alerta de conta que sumiu: só "ausente" conta, "incerto" não.
+            ausentes.append(c.site.endereco_do_perfil(c.apelido))
+    saida.resumo = {"checagens": len(checagens), **contagem, "incertos": incertos, "ausentes": ausentes}
     return saida
 
 

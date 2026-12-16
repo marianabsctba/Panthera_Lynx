@@ -47,7 +47,7 @@ cd api && .venv/bin/python -m pytest
 
 ## Estado
 
-Etapas 1 a 5 prontas: cadastro de alvo com base legal, sessão de operador, auditoria selada, apagamento por retenção, coletores de apelido (21 sites conferidos), de buscador e de redes abertas (Telegram, Mastodon e Bluesky) com fila e achados na ficha do alvo, coleta automática para monitoramento contínuo, linha do tempo, padrão de horário e grafo de vínculos com provas, e a extensão de captura assistida ([extensao/README.md](extensao/README.md)). As próximas etapas estão em [docs/arquitetura.md](docs/arquitetura.md).
+Etapas 1 a 6 prontas: cadastro de alvo com base legal, sessão de operador, auditoria selada, apagamento por retenção, coletores de apelido (21 sites conferidos), de buscador e de redes abertas (Telegram, Mastodon e Bluesky) com fila e achados na ficha do alvo, coleta automática para monitoramento contínuo, linha do tempo, padrão de horário e grafo de vínculos com provas, alertas por regra, e a extensão de captura assistida ([extensao/README.md](extensao/README.md)). As próximas etapas estão em [docs/arquitetura.md](docs/arquitetura.md).
 
 Para conferir a lista de sites contra os sites reais:
 

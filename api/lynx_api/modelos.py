@@ -169,3 +169,37 @@ class RegistroDeAuditoria(Base):
     detalhe: Mapped[dict] = mapped_column(JSON, default=dict)
     hash_anterior: Mapped[str] = mapped_column(String(64))
     hash: Mapped[str] = mapped_column(String(64))
+
+
+class RegraDeAlerta(Base):
+    """O que vigiar num alvo. Avaliada ao fim de cada coleta, sem IA: dá pra explicar por que disparou."""
+
+    __tablename__ = "regra_alerta"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    alvo_id: Mapped[int] = mapped_column(ForeignKey("alvo.id", ondelete="CASCADE"), index=True)
+    tipo: Mapped[str] = mapped_column(String(30))
+    parametro: Mapped[str] = mapped_column(String(200), default="")
+    criada_por: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+
+
+class Alerta(Base):
+    """Uma regra que disparou numa coleta, com as provas do que disparou."""
+
+    __tablename__ = "alerta"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    alvo_id: Mapped[int] = mapped_column(ForeignKey("alvo.id", ondelete="CASCADE"), index=True)
+    regra_id: Mapped[int | None] = mapped_column(ForeignKey("regra_alerta.id", ondelete="SET NULL"), nullable=True)
+    coleta_id: Mapped[int | None] = mapped_column(ForeignKey("coleta.id", ondelete="SET NULL"), nullable=True)
+    tipo: Mapped[str] = mapped_column(String(30))
+    titulo: Mapped[str] = mapped_column(String(300))
+    # Cada item: texto, url da prova e o que mais ajudar a conferir.
+    itens: Mapped[list] = mapped_column(JSON, default=list)
+    total: Mapped[int] = mapped_column(Integer, default=0)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora, index=True)
+    lido_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    lido_por: Mapped[str] = mapped_column(String(120), default="")

@@ -8,6 +8,7 @@ from datetime import timedelta
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from .alertas import avaliar
 from .auditoria import registrar
 from .banco import Base, FabricaDeSessao, motor
 from .coleta.http import ClienteDeColeta
@@ -66,8 +67,9 @@ def _pegar_proxima(s: Session) -> Coleta | None:
     return coleta
 
 
-def _gravar(s: Session, coleta: Coleta, saida: Saida) -> tuple[int, int]:
-    novos = vistos_de_novo = 0
+def _gravar(s: Session, coleta: Coleta, saida: Saida) -> tuple[list[Achado], int]:
+    novos: list[Achado] = []
+    vistos_de_novo = 0
     for a in saida.achados:
         existente = s.scalars(select(Achado).where(Achado.alvo_id == coleta.alvo_id, Achado.coletor == coleta.coletor, Achado.url == a.url)).first()
         if existente:
@@ -77,8 +79,10 @@ def _gravar(s: Session, coleta: Coleta, saida: Saida) -> tuple[int, int]:
             existente.hash_conteudo = a.hash_conteudo
             vistos_de_novo += 1
         else:
-            s.add(Achado(alvo_id=coleta.alvo_id, coleta_id=coleta.id, coletor=coleta.coletor, tipo=a.tipo, fonte=a.fonte, url=a.url[:2000], titulo=a.titulo[:500], trecho=a.trecho, dados=a.dados, hash_conteudo=a.hash_conteudo))
-            novos += 1
+            novo = Achado(alvo_id=coleta.alvo_id, coleta_id=coleta.id, coletor=coleta.coletor, tipo=a.tipo, fonte=a.fonte, url=a.url[:2000], titulo=a.titulo[:500], trecho=a.trecho, dados=a.dados, hash_conteudo=a.hash_conteudo)
+            s.add(novo)
+            novos.append(novo)
+    s.flush()
     return novos, vistos_de_novo
 
 
@@ -109,8 +113,15 @@ async def executar(coleta_id: int, cliente: ClienteDeColeta) -> None:
             return
         if saida is not None:
             novos, de_novo = _gravar(s, coleta, saida)
-            coleta.resumo = {**saida.resumo, "novos": novos, "vistos_de_novo": de_novo}
+            coleta.resumo = {**saida.resumo, "novos": len(novos), "vistos_de_novo": de_novo}
             coleta.estado = EstadoDaColeta.concluida
+            alvo = s.get(Alvo, coleta.alvo_id)
+            try:
+                with s.begin_nested():
+                    for alerta in avaliar(s, alvo, coleta, novos):
+                        registrar(s, "alerta.disparado", alvo_id=alvo.id, detalhe={"alerta_id": alerta.id, "tipo": alerta.tipo, "total": alerta.total})
+            except Exception:  # noqa: BLE001 - erro numa regra não perde a coleta
+                log.exception("avaliação de alertas falhou na coleta %s", coleta.id)
         else:
             coleta.estado = EstadoDaColeta.falhou
             coleta.erro = erro

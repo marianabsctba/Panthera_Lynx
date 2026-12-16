@@ -7,6 +7,7 @@ import { EtiquetaDeModo, Hash } from "../componentes";
 import { BASES_LEGAIS } from "../tema";
 import { ACOES, ROTULOS_IDENT, type Alvo, type Identificadores } from "./Alvos";
 import type { Registro } from "./Auditoria";
+import { AlertasDoAlvo } from "./Alertas";
 import { Capturas, type Captura } from "./Capturas";
 import { Grafo } from "./Grafo";
 import { LinhaDoTempo } from "./LinhaDoTempo";
@@ -132,6 +133,7 @@ export function FichaDoAlvo({ id, aoFechar, aoApagar }: { id: number | null; aoF
               <Tabs.Tab value="capturas">Capturas <Text span size="xs" c="dimmed" className="numero">{capturas.length}</Text></Tabs.Tab>
               <Tabs.Tab value="linha">Linha do tempo</Tabs.Tab>
               <Tabs.Tab value="grafo">Grafo</Tabs.Tab>
+              <Tabs.Tab value="alertas">Alertas</Tabs.Tab>
               <Tabs.Tab value="coletas">Coletas</Tabs.Tab>
               <Tabs.Tab value="historico">Histórico</Tabs.Tab>
             </Tabs.List>
@@ -140,6 +142,7 @@ export function FichaDoAlvo({ id, aoFechar, aoApagar }: { id: number | null; aoF
             <Tabs.Panel value="capturas" pt="md"><Capturas capturas={capturas} /></Tabs.Panel>
             <Tabs.Panel value="linha" pt="md">{aba === "linha" && <LinhaDoTempo key={achados.length + capturas.length} alvoId={alvo.id} />}</Tabs.Panel>
             <Tabs.Panel value="grafo" pt="md">{aba === "grafo" && <Grafo key={achados.length + capturas.length} alvoId={alvo.id} />}</Tabs.Panel>
+            <Tabs.Panel value="alertas" pt="md">{aba === "alertas" && <AlertasDoAlvo key={coletas.length + (coletas[0]?.estado ?? "")} alvoId={alvo.id} modo={alvo.modo} />}</Tabs.Panel>
             <Tabs.Panel value="coletas" pt="md"><Coletas alvo={alvo} coletas={coletas} aoPedir={() => recarregar()} /></Tabs.Panel>
             <Tabs.Panel value="historico" pt="md"><Historico registros={historico} /></Tabs.Panel>
           </Tabs>

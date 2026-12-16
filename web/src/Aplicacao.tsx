@@ -1,11 +1,12 @@
 import { AppShell, Avatar, Box, Burger, Center, Group, Loader, Menu, ScrollArea, Text, UnstyledButton } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconChevronDown, IconKey, IconListCheck, IconLogout, IconTarget, type Icon } from "@tabler/icons-react";
+import { IconBell, IconChevronDown, IconKey, IconListCheck, IconLogout, IconTarget, type Icon } from "@tabler/icons-react";
 import { useCallback, useEffect, useState, type ComponentType } from "react";
 
 import { enviar, ler, type Operador } from "./api";
 import { ChaveDaExtensao } from "./ChaveDaExtensao";
 import { Entrada } from "./Entrada";
+import { Alertas } from "./telas/Alertas";
 import { Alvos } from "./telas/Alvos";
 import { Auditoria } from "./telas/Auditoria";
 
@@ -17,7 +18,13 @@ interface Item {
 }
 
 const GRUPOS: { titulo: string; itens: Item[] }[] = [
-  { titulo: "Investigação", itens: [{ id: "alvos", rotulo: "Alvos", icone: IconTarget, tela: Alvos }] },
+  {
+    titulo: "Investigação",
+    itens: [
+      { id: "alvos", rotulo: "Alvos", icone: IconTarget, tela: Alvos },
+      { id: "alertas", rotulo: "Alertas", icone: IconBell, tela: Alertas },
+    ],
+  },
   { titulo: "Conformidade", itens: [{ id: "auditoria", rotulo: "Auditoria", icone: IconListCheck, tela: Auditoria }] },
 ];
 const TELAS = GRUPOS.flatMap((g) => g.itens);
@@ -30,6 +37,24 @@ export function Aplicacao() {
   const [vista, setVista] = useState(vistaDoEndereco);
   const [aberto, { toggle, close }] = useDisclosure();
   const [verChave, setVerChave] = useState(false);
+  const [naoLidos, setNaoLidos] = useState(0);
+
+  // Contador de alertas por ler: a cada 30 segundos e sempre que uma tela marca algo como lido.
+  useEffect(() => {
+    if (fase !== "dentro") return;
+    const contar = () => ler<{ nao_lidos: number }>("/api/alertas/contagem").then((c) => setNaoLidos(c.nao_lidos), () => undefined);
+    contar();
+    const t = window.setInterval(contar, 30_000);
+    window.addEventListener("lynx:alertas", contar);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener("lynx:alertas", contar);
+    };
+  }, [fase]);
+
+  useEffect(() => {
+    document.title = naoLidos ? `(${naoLidos}) Panthera Lynx` : "Panthera Lynx";
+  }, [naoLidos]);
 
   const abrir = useCallback(() => {
     ler<Operador>("/api/eu").then(
@@ -107,6 +132,7 @@ export function Aplicacao() {
                   <button key={i.id} type="button" className="menu-item" aria-current={atual.id === i.id ? "page" : undefined} onClick={() => ir(i)}>
                     <Icone size={16} stroke={1.6} />
                     <span>{i.rotulo}</span>
+                    {i.id === "alertas" && naoLidos > 0 && <span className="contador-menu numero">{naoLidos > 99 ? "99+" : naoLidos}</span>}
                   </button>
                 );
               })}

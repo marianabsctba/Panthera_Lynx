@@ -42,6 +42,19 @@ Calculada na hora a partir do que já foi coletado e capturado (`api/lynx_api/an
 - **Grafo** (`grafo.py`): alvo, identificadores do cadastro, contas coletadas e entidades citadas. Toda ligação guarda as provas (os endereços onde foi vista). Marca as pontes (entidade citada por duas ou mais contas do alvo) e o que aparece em outros alvos de organização ou ator. Acima de 400 nós, ficam as entidades com mais provas. A tela usa forma para o tipo e cor para a origem (três cores validadas para daltonismo no fundo escuro), e exporta PNG e JSON com as provas; a exportação JSON entra na auditoria.
 - **Pessoa**: o grafo só tem o cadastro e as contas da própria pessoa. Nada citado nas publicações entra e não há cruzamento com outros alvos, para não montar rede de contatos.
 
+## Alertas
+
+Regras por alvo, avaliadas ao fim de cada coleta (`api/lynx_api/alertas.py`). Sem IA: cada alerta diz o que disparou e guarda o endereço da prova.
+
+- **Palavra-chave**: publicação ou resultado de busca novo com o termo, palavra inteira, sem diferença de maiúscula ou acento.
+- **Entidade nova**: carteira, domínio, e-mail, IP ou conta citada que nunca tinha aparecido no alvo.
+- **Conta nova**: conta achada pelo apelido ou conta de rede aberta que ainda não tinha aparecido.
+- **Conta sumiu**: conta que existia e agora não existe ou deixou de ser pública. Avisa uma vez; se a conta voltar e sumir de novo, avisa outra vez.
+- **Pico de publicações**: uma conta com pelo menos 5 publicações em 24 horas e 3 vezes acima da média diária dos 30 dias anteriores.
+- **Em comum com outro alvo**: entidade nova que também aparece em outro alvo de organização ou ator.
+
+Entidade nova, conta nova e pico só disparam a partir da segunda coleta do mesmo coletor: a primeira é a linha de base. Cada regra gera no máximo um alerta por coleta, com até 50 itens. Para pessoa, entidade nova e cruzamento não podem ser criados. Criar e apagar regra, disparo e leitura entram na auditoria. A console mostra o total por ler no menu e no título da aba.
+
 ## Regras que o código garante
 
 - Alvo sem finalidade de pelo menos 20 caracteres não entra.
@@ -60,7 +73,7 @@ Calculada na hora a partir do que já foi coletado e capturado (`api/lynx_api/an
 3. Extensão de captura assistida (pronto)
 4. Bluesky, Mastodon e Telegram público, e coleta contínua (pronto)
 5. Linha do tempo, padrão de horário e grafo (pronto)
-6. IA local e alertas
+6. Alertas por regra, sem IA (pronto)
 7. Relatórios em JSON, CSV e PDF
 
 ## Fora do escopo, por desenho
