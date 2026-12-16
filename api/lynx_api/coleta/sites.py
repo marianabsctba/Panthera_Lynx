@@ -51,7 +51,7 @@ SITES: list[Site] = [
         "Bluesky",
         "rede",
         "https://bsky.app/profile/{u}.bsky.social",
-        sonda="https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor={u}.bsky.social",
+        sonda="https://bsky.app/profile/{u}.bsky.social/rss",
         exemplo="atproto",
     ),
     Site("Telegram", "rede", "https://t.me/{u}", regra="texto_presente", texto="tgme_page_extra", exemplo="telegram", padrao=r"^[A-Za-z][A-Za-z0-9_]{4,31}$"),

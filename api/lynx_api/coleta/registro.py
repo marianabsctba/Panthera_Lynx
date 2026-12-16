@@ -1,5 +1,6 @@
 """Os coletores disponíveis e como cada um vira achados."""
 
+import asyncio
 import hashlib
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -8,6 +9,7 @@ from ..modelos import Alvo, Modo
 from .apelidos import checar_todos
 from .buscador import buscar, montar_consultas
 from .http import ClienteDeColeta
+from .redes import REDES, contas_do_alvo, ler
 
 
 @dataclass
@@ -36,8 +38,13 @@ class Coletor:
     rotulo: str
     descricao: str
     modos: frozenset[Modo]
-    precisa: str  # o identificador sem o qual não roda, ou "" se o nome basta
+    precisa: tuple[str, ...]  # basta um destes identificadores; vazio se o nome basta
     executar: Callable[[ClienteDeColeta, Alvo], Awaitable[Saida]]
+    # De quanto em quanto tempo roda sozinho para alvos em monitoramento contínuo (0: nunca).
+    intervalo_continuo_h: int = 0
+
+    def pode_rodar(self, alvo: Alvo) -> bool:
+        return alvo.modo in self.modos and (not self.precisa or any(alvo.identificadores.get(p) for p in self.precisa))
 
 
 async def _apelidos(cliente: ClienteDeColeta, alvo: Alvo) -> Saida:
@@ -72,12 +79,45 @@ async def _buscador(cliente: ClienteDeColeta, alvo: Alvo) -> Saida:
     return saida
 
 
+async def _redes_abertas(cliente: ClienteDeColeta, alvo: Alvo) -> Saida:
+    contas = contas_do_alvo(alvo.identificadores)
+    leituras = await asyncio.gather(*(ler(cliente, c) for c in contas))
+    saida = Saida()
+    resumo_contas = []
+    for leitura in leituras:
+        c = leitura.conta
+        resumo_contas.append({"rede": c.rede, "conta": c.nome, "origem": c.origem, "existe": leitura.existe, "publicacoes": len(leitura.publicacoes), "aviso": leitura.aviso})
+        for p in leitura.publicacoes:
+            saida.achados.append(
+                NovoAchado(
+                    "publicacao",
+                    REDES[c.rede],
+                    p.url,
+                    p.autor,
+                    p.texto,
+                    {"rede": c.rede, "conta": c.nome, "origem": c.origem, "endereco_da_conta": c.endereco, "publicada_em": p.publicada_em, "midias": p.midias[:10], **p.extra},
+                )
+            )
+    avisos = [f"{REDES[r['rede']]} {r['conta']}: {r['aviso']}" for r in resumo_contas if r["aviso"]]
+    saida.resumo = {"contas": resumo_contas, "publicacoes": len(saida.achados), "avisos": avisos}
+    return saida
+
+
 TODOS_OS_MODOS = frozenset(Modo)
 
 COLETORES: dict[str, Coletor] = {
     c.nome: c
     for c in (
-        Coletor("apelidos", "Apelidos", "Procura cada apelido em sites com perfil público.", TODOS_OS_MODOS, "apelidos", _apelidos),
-        Coletor("buscador", "Buscador", "Consultas em buscador montadas pelo modo do alvo.", TODOS_OS_MODOS, "", _buscador),
+        Coletor("apelidos", "Apelidos", "Procura cada apelido em sites com perfil público.", TODOS_OS_MODOS, ("apelidos",), _apelidos, intervalo_continuo_h=24 * 7),
+        Coletor("buscador", "Buscador", "Consultas em buscador montadas pelo modo do alvo.", TODOS_OS_MODOS, (), _buscador, intervalo_continuo_h=24),
+        Coletor(
+            "redes_abertas",
+            "Redes abertas",
+            "Publicações no Telegram (canais públicos), Mastodon e Bluesky, pelos endereços do cadastro e pelos apelidos.",
+            TODOS_OS_MODOS,
+            ("enderecos", "apelidos"),
+            _redes_abertas,
+            intervalo_continuo_h=6,
+        ),
     )
 }

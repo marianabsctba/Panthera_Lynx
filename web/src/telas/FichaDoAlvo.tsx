@@ -14,7 +14,17 @@ interface Coletor {
   rotulo: string;
   descricao: string;
   modos: string[];
-  precisa: string;
+  precisa: string[];
+  intervalo_continuo_h: number;
+}
+
+interface ContaLida {
+  rede: string;
+  conta: string;
+  origem: "endereco" | "apelido";
+  existe: boolean;
+  publicacoes: number;
+  aviso: string;
 }
 
 interface Coleta {
@@ -22,8 +32,9 @@ interface Coleta {
   coletor: string;
   estado: "pendente" | "em_andamento" | "concluida" | "falhou";
   pedida_em: string;
+  pedida_por: number | null;
   terminada_em: string | null;
-  resumo: { novos?: number; vistos_de_novo?: number; avisos?: string[]; incertos?: string[]; consultas_feitas?: number; consultas?: number; checagens?: number; descartados?: number };
+  resumo: { novos?: number; vistos_de_novo?: number; avisos?: string[]; incertos?: string[]; consultas_feitas?: number; consultas?: number; checagens?: number; descartados?: number; contas?: ContaLida[] };
   erro: string;
 }
 
@@ -35,11 +46,24 @@ interface Achado {
   url: string;
   titulo: string;
   trecho: string;
-  dados: { consulta?: string; apelido?: string; categoria?: string };
+  dados: {
+    consulta?: string;
+    apelido?: string;
+    categoria?: string;
+    rede?: string;
+    conta?: string;
+    origem?: "endereco" | "apelido";
+    endereco_da_conta?: string;
+    publicada_em?: string | null;
+    midias?: string[];
+    visualizacoes?: string;
+  };
   hash_conteudo: string;
   primeira_vez: string;
   ultima_vez: string;
 }
+
+const REDES: Record<string, string> = { telegram: "Telegram", mastodon: "Mastodon", bluesky: "Bluesky" };
 
 const ESTADOS: Record<Coleta["estado"], { texto: string; cor: string }> = {
   pendente: { texto: "Na fila", cor: "gray" },
@@ -157,7 +181,10 @@ function Coletas({ alvo, coletas, aoPedir }: { alvo: Alvo; coletas: Coleta[]; ao
 
   useEffect(() => { ler<Coletor[]>("/api/coletores").then(setColetores).catch(() => undefined); }, []);
 
-  const disponivel = (c: Coletor) => c.modos.includes(alvo.modo) && (!c.precisa || (alvo.identificadores as unknown as Record<string, string[]>)[c.precisa]?.length > 0);
+  const ident = alvo.identificadores as unknown as Record<string, string[]>;
+  const disponivel = (c: Coletor) => c.modos.includes(alvo.modo) && (!c.precisa.length || c.precisa.some((p) => ident[p]?.length > 0));
+  const faltando = (c: Coletor) => `Precisa de ${c.precisa.map((p) => ROTULOS_IDENT[p as keyof Identificadores]?.toLowerCase() ?? p).join(" ou ")} no cadastro.`;
+  const automatico = (h: number) => (h % 24 === 0 ? (h === 24 ? "todo dia" : `a cada ${h / 24} dias`) : `a cada ${h} horas`);
 
   const coletar = async () => {
     setErro(null);
@@ -180,7 +207,9 @@ function Coletas({ alvo, coletas, aoPedir }: { alvo: Alvo; coletas: Coleta[]; ao
                   value={c.nome}
                   disabled={!disponivel(c)}
                   label={c.rotulo}
-                  description={disponivel(c) ? c.descricao : `Precisa de ${ROTULOS_IDENT[c.precisa as keyof Identificadores]?.toLowerCase() ?? c.precisa} no cadastro.`}
+                  description={disponivel(c)
+                    ? `${c.descricao}${alvo.monitoramento_continuo && c.intervalo_continuo_h ? ` Roda sozinho ${automatico(c.intervalo_continuo_h)}.` : ""}`
+                    : faltando(c)}
                 />
               ))}
             </Stack>
@@ -200,7 +229,10 @@ function Coletas({ alvo, coletas, aoPedir }: { alvo: Alvo; coletas: Coleta[]; ao
           {coletas.map((c) => (
             <Table.Tr key={c.id}>
               <Table.Td className="numero">{data(c.pedida_em)}</Table.Td>
-              <Table.Td>{coletores.find((x) => x.nome === c.coletor)?.rotulo ?? c.coletor}</Table.Td>
+              <Table.Td>
+                {coletores.find((x) => x.nome === c.coletor)?.rotulo ?? c.coletor}
+                {c.pedida_por === null && <Text size="xs" c="dimmed">automática</Text>}
+              </Table.Td>
               <Table.Td><Badge size="sm" variant="light" color={ESTADOS[c.estado].cor}>{ESTADOS[c.estado].texto}</Badge></Table.Td>
               <Table.Td><ResultadoDaColeta coleta={c} /></Table.Td>
             </Table.Tr>
@@ -220,6 +252,12 @@ function ResultadoDaColeta({ coleta }: { coleta: Coleta }) {
   return (
     <Stack gap={2}>
       <Text size="xs" className="numero">{r.novos ?? 0} novos, {r.vistos_de_novo ?? 0} vistos de novo</Text>
+      {r.contas && r.contas.map((ct) => (
+        <Text key={`${ct.rede}:${ct.conta}`} size="xs" c={ct.existe ? undefined : "dimmed"}>
+          {REDES[ct.rede] ?? ct.rede} {ct.conta}: {ct.existe ? `${ct.publicacoes} publicações` : "não existe ou não é pública"}
+          {ct.origem === "apelido" && " (pelo apelido)"}
+        </Text>
+      ))}
       {(r.descartados ?? 0) > 0 && (
         <Tooltip label="O buscador devolveu resultados que não respeitavam a consulta (outro site, sem o termo pedido).">
           <Text size="xs" c="dimmed" className="numero">{r.descartados} fora da consulta, descartados</Text>
@@ -232,6 +270,15 @@ function ResultadoDaColeta({ coleta }: { coleta: Coleta }) {
 
 function Achados({ achados }: { achados: Achado[] }) {
   const contas = achados.filter((a) => a.tipo === "conta");
+  const porContaDeRede = useMemo(() => {
+    const grupos = new Map<string, Achado[]>();
+    for (const a of achados.filter((x) => x.tipo === "publicacao")) {
+      const k = `${a.fonte}|${a.dados.conta ?? ""}`;
+      grupos.set(k, [...(grupos.get(k) ?? []), a]);
+    }
+    const quando = (a: Achado) => a.dados.publicada_em ?? a.primeira_vez;
+    return [...grupos.entries()].map(([k, itens]) => [k, itens.sort((x, y) => quando(y).localeCompare(quando(x)))] as const);
+  }, [achados]);
   const porConsulta = useMemo(() => {
     const grupos = new Map<string, Achado[]>();
     for (const a of achados.filter((x) => x.tipo === "resultado_de_busca")) {
@@ -263,6 +310,43 @@ function Achados({ achados }: { achados: Achado[] }) {
           <Text size="xs" c="dimmed">Conta com o mesmo apelido não é prova de que seja a mesma pessoa. Confira antes de concluir.</Text>
         </Stack>
       )}
+      {porContaDeRede.map(([chave, itens]) => {
+        const p = itens[0];
+        return (
+          <Stack key={chave} gap="xs">
+            <Divider
+              labelPosition="left"
+              label={
+                <Group gap={6}>
+                  <Text size="xs">{p.fonte}</Text>
+                  <Link url={p.dados.endereco_da_conta ?? p.url}><span className="mono">{p.dados.conta}</span></Link>
+                  <Text size="xs" c="dimmed">({itens.length})</Text>
+                  {p.dados.origem === "apelido" && (
+                    <Tooltip label="Conta achada pelo apelido, não informada no cadastro. Confira se é mesmo do alvo.">
+                      <Badge size="xs" variant="light" color="yellow">pelo apelido</Badge>
+                    </Tooltip>
+                  )}
+                </Group>
+              }
+            />
+            {itens.map((a) => (
+              <Stack key={a.id} gap={2} pl="xs" style={{ borderLeft: "2px solid var(--mantine-color-dark-4)" }}>
+                <Group gap="xs" justify="space-between" wrap="nowrap">
+                  <Group gap={6}>
+                    <Text size="xs" c="dimmed" className="numero">{a.dados.publicada_em ? data(a.dados.publicada_em) : "sem data"}</Text>
+                    {a.dados.visualizacoes && <Text size="xs" c="dimmed">{a.dados.visualizacoes} visualizações</Text>}
+                  </Group>
+                  <Link url={a.url}>abrir</Link>
+                </Group>
+                {a.trecho && <Text size="sm" style={{ whiteSpace: "pre-wrap" }} lineClamp={8}>{a.trecho}</Text>}
+                {!!a.dados.midias?.length && (
+                  <Group gap={6}>{a.dados.midias.map((m, i) => <Link key={m} url={m}>mídia {i + 1}</Link>)}</Group>
+                )}
+              </Stack>
+            ))}
+          </Stack>
+        );
+      })}
       {porConsulta.map(([consulta, itens]) => (
         <Stack key={consulta} gap="xs">
           <Divider label={<span className="mono">{consulta}</span>} labelPosition="left" />

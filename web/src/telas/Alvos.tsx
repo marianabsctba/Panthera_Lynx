@@ -176,6 +176,7 @@ export const ACOES: Record<string, string> = {
   "sessao.falha": "Tentativa de entrada recusada",
   "operador.criado": "Operador criado",
   "coleta.pedida": "Pediu coleta",
+  "coleta.agendada": "Coleta automática agendada",
   "coleta.concluida": "Coleta concluída",
   "coleta.falhou": "Coleta falhou",
   "captura.recebida": "Captura recebida",

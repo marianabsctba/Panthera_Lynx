@@ -1,6 +1,6 @@
 [project]
 name = "lynx-api"
-version = "0.2.0"
+version = "0.4.0"
 description = "Panthera Lynx: plataforma de OSINT com base legal e auditoria"
 requires-python = ">=3.12"
 license = "AGPL-3.0-only"
@@ -12,6 +12,7 @@ dependencies = [
   "psycopg[binary]>=3.2",
   "httpx>=0.27",
   "beautifulsoup4>=4.12",
+  "defusedxml>=0.7",
 ]
 
 [project.optional-dependencies]

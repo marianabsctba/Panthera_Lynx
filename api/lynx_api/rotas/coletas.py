@@ -24,6 +24,7 @@ class ColetaSaida(BaseModel):
     id: int
     coletor: str
     estado: EstadoDaColeta
+    pedida_por: int | None
     pedida_em: datetime
     iniciada_em: datetime | None
     terminada_em: datetime | None
@@ -49,7 +50,7 @@ class AchadoSaida(BaseModel):
 
 @rota.get("/coletores")
 def listar_coletores(operador: Operador = Depends(operador_atual)):
-    return [{"nome": c.nome, "rotulo": c.rotulo, "descricao": c.descricao, "modos": sorted(m.value for m in c.modos), "precisa": c.precisa} for c in COLETORES.values()]
+    return [{"nome": c.nome, "rotulo": c.rotulo, "descricao": c.descricao, "modos": sorted(m.value for m in c.modos), "precisa": list(c.precisa), "intervalo_continuo_h": c.intervalo_continuo_h} for c in COLETORES.values()]
 
 
 def _alvo(s: Session, alvo_id: int) -> Alvo:
@@ -69,8 +70,8 @@ def pedir(alvo_id: int, pedido: PedidoDeColeta, operador: Operador = Depends(ope
             raise HTTPException(422, f"Coletor desconhecido: {nome}.")
         if alvo.modo not in coletor.modos:
             raise HTTPException(422, f"O coletor {coletor.rotulo} não vale para este modo.")
-        if coletor.precisa and not alvo.identificadores.get(coletor.precisa):
-            raise HTTPException(422, f"O coletor {coletor.rotulo} precisa de pelo menos um item em {coletor.precisa}.")
+        if not coletor.pode_rodar(alvo):
+            raise HTTPException(422, f"O coletor {coletor.rotulo} precisa de pelo menos um item em {' ou '.join(coletor.precisa)}.")
         ativa = s.scalars(
             select(Coleta).where(Coleta.alvo_id == alvo.id, Coleta.coletor == nome, Coleta.estado.in_([EstadoDaColeta.pendente, EstadoDaColeta.em_andamento]))
         ).first()

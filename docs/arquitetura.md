@@ -10,10 +10,16 @@
 
 ## Coletores
 
-- **Apelidos**: checa cada apelido em sites com perfil público (`coleta/sites.py`). Cada site tem uma conta de exemplo; `python -m lynx_api.coleta.autoteste` confere a regra de cada um contra o site real, com a conta de exemplo e com um apelido aleatório. Site que não passar sai da lista. Ficaram de fora os que exigem login, os que respondem com desafio anti-robô e os que respondem igual pra qualquer apelido.
+- **Apelidos**: checa cada apelido em 21 sites com perfil público (`coleta/sites.py`). Cada site tem uma conta de exemplo; `python -m lynx_api.coleta.autoteste` confere a regra de cada um contra o site real, com a conta de exemplo e com um apelido aleatório. Site que não passar sai da lista. Ficaram de fora os que exigem login, os que respondem com desafio anti-robô e os que respondem igual pra qualquer apelido.
 - **Buscador**: monta consultas pelo modo do alvo (`coleta/buscador.py`) e lê as páginas de resultado do DuckDuckGo; se ele bloquear, do Bing. Resultado que não respeita a consulta (outro site, sem o termo entre aspas) é descartado, porque buscador às vezes ignora operadores. No modo Pessoa não há consulta por endereço, telefone ou documento.
 
+- **Redes abertas** (`coleta/redes.py`): publicações de canais públicos do Telegram (pela prévia `t.me/s/canal`, até três páginas), do Mastodon e do Bluesky (pelo RSS do perfil). Sem chave, login ou conta. As contas vêm dos endereços do cadastro e, como tentativa, dos apelidos (canal do Telegram, `apelido@mastodon.social`, `apelido.bsky.social`); a tela marca o que veio pelo apelido, porque o mesmo nome pode ser de outra pessoa. O XML dos feeds é lido com `defusedxml`.
+
 Cada achado guarda primeira e última vez em que foi visto e o hash do que foi visto. Coletar de novo não duplica.
+
+## Monitoramento contínuo
+
+Alvo com monitoramento contínuo ganha coletas automáticas quando o intervalo de cada coletor vence: redes abertas a cada 6 horas, buscador todo dia, apelidos toda semana. O trabalhador confere a agenda a cada minuto, não agenda se já houver coleta na fila e registra cada agendamento na auditoria (`coleta.agendada`), sem operador. Pessoa só entra em monitoramento contínuo com consentimento.
 
 ## Captura assistida
 
@@ -42,7 +48,7 @@ Para o que só aparece com login, quem navega é o operador, com a própria cont
 1. Esqueleto, cadastro de alvo e auditoria (pronto)
 2. Coletores de apelido e de buscador (pronto)
 3. Extensão de captura assistida (pronto)
-4. Bluesky, Mastodon e Telegram público
+4. Bluesky, Mastodon e Telegram público, e coleta contínua (pronto)
 5. Linha do tempo e grafo
 6. IA local e alertas
 7. Relatórios em JSON, CSV e PDF

@@ -2,8 +2,10 @@
 
 import asyncio
 import logging
+import time
+from datetime import timedelta
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from .auditoria import registrar
@@ -14,6 +16,34 @@ from .modelos import Achado, Alvo, Coleta, EstadoDaColeta, agora
 
 log = logging.getLogger("lynx.trabalhador")
 ESPERA = 2.0
+CONFERIR_AGENDA_A_CADA = 60.0
+
+
+def agendar_continuas() -> int:
+    """Alvo em monitoramento contínuo ganha coleta nova quando o intervalo de cada coletor vence."""
+    criadas = 0
+    with FabricaDeSessao() as s:
+        for alvo in s.scalars(select(Alvo).where(Alvo.monitoramento_continuo.is_(True))):
+            for coletor in COLETORES.values():
+                if not coletor.intervalo_continuo_h or not coletor.pode_rodar(alvo):
+                    continue
+                filtro = (Coleta.alvo_id == alvo.id, Coleta.coletor == coletor.nome)
+                ativa = s.scalars(select(Coleta.id).where(*filtro, Coleta.estado.in_([EstadoDaColeta.pendente, EstadoDaColeta.em_andamento]))).first()
+                if ativa:
+                    continue
+                ultima = s.scalar(select(func.max(Coleta.pedida_em)).where(*filtro))
+                if ultima is not None:
+                    if ultima.tzinfo is None:
+                        ultima = ultima.replace(tzinfo=agora().tzinfo)
+                    if agora() - ultima < timedelta(hours=coletor.intervalo_continuo_h):
+                        continue
+                c = Coleta(alvo_id=alvo.id, coletor=coletor.nome, pedida_por=None)
+                s.add(c)
+                s.flush()
+                registrar(s, "coleta.agendada", alvo_id=alvo.id, detalhe={"coleta_id": c.id, "coletor": coletor.nome})
+                criadas += 1
+        s.commit()
+    return criadas
 
 
 def retomar_interrompidas() -> None:
@@ -101,8 +131,12 @@ async def rodar_uma_vez(cliente: ClienteDeColeta) -> bool:
 async def laco(parar: asyncio.Event | None = None) -> None:
     retomar_interrompidas()
     parar = parar or asyncio.Event()
+    ultima_agenda = 0.0
     while not parar.is_set():
         try:
+            if time.monotonic() - ultima_agenda >= CONFERIR_AGENDA_A_CADA:
+                ultima_agenda = time.monotonic()
+                agendar_continuas()
             async with ClienteDeColeta() as cliente:
                 while not parar.is_set() and await rodar_uma_vez(cliente):
                     pass
