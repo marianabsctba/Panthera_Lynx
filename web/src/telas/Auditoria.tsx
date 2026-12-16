@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { data, ler, useDados } from "../api";
 import { Cabecalho, Hash } from "../componentes";
+import { ConferirRelatorio } from "../Relatorio";
 import { ACOES } from "./Alvos";
 
 export interface Registro {
@@ -35,6 +36,7 @@ export function Auditoria() {
   return (
     <>
       <Cabecalho titulo="Auditoria" ajuda="Tudo o que foi feito, por quem. Cada registro sela o anterior.">
+        <ConferirRelatorio />
         <Button variant="filled" leftSection={<IconShieldCheck size={14} />} loading={conferindo} onClick={conferir}>Conferir selos</Button>
       </Cabecalho>
 

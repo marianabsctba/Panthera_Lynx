@@ -10,7 +10,9 @@ RUN npm run construir
 # Etapa 2: API, que também serve a console
 FROM python:3.12-slim
 WORKDIR /app
-RUN useradd --create-home --uid 10001 lynx
+# DejaVu: fonte com acento e boa cobertura para o PDF dos relatórios.
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/* \
+ && useradd --create-home --uid 10001 lynx
 COPY api/ ./
 COPY --from=console /api/lynx_api/estatico/console ./lynx_api/estatico/console
 RUN pip install --no-cache-dir .

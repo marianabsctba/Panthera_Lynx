@@ -182,6 +182,7 @@ export const ACOES: Record<string, string> = {
   "regra.apagada": "Apagou regra de alerta",
   "alerta.disparado": "Alerta disparado",
   "alerta.lido": "Marcou alerta como lido",
+  "relatorio.gerado": "Gerou relatório",
   "coleta.concluida": "Coleta concluída",
   "coleta.falhou": "Coleta falhou",
   "captura.recebida": "Captura recebida",

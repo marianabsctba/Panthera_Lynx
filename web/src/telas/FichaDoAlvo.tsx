@@ -7,6 +7,7 @@ import { EtiquetaDeModo, Hash } from "../componentes";
 import { BASES_LEGAIS } from "../tema";
 import { ACOES, ROTULOS_IDENT, type Alvo, type Identificadores } from "./Alvos";
 import type { Registro } from "./Auditoria";
+import { BotaoDeRelatorio } from "../Relatorio";
 import { AlertasDoAlvo } from "./Alertas";
 import { Capturas, type Captura } from "./Capturas";
 import { Grafo } from "./Grafo";
@@ -125,6 +126,7 @@ export function FichaDoAlvo({ id, aoFechar, aoApagar }: { id: number | null; aoF
             <EtiquetaDeModo modo={alvo.modo} />
             {alvo.monitoramento_continuo && <Badge size="sm" variant="light">Contínuo</Badge>}
             {rodando && <Group gap={6}><Loader size={12} color="rosa" /><Text size="xs" c="dimmed">Coletando</Text></Group>}
+            <span style={{ marginLeft: "auto" }}><BotaoDeRelatorio alvoId={alvo.id} /></span>
           </Group>
           <Tabs value={aba} onChange={setAba}>
             <Tabs.List>

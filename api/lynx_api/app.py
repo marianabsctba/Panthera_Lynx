@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from . import config
 from .banco import Base, FabricaDeSessao, motor
 from .retencao import apagar_vencidos
-from .rotas import alertas, alvos, analise, auditoria, capturas, coletas, sessao
+from .rotas import alertas, alvos, analise, auditoria, capturas, coletas, relatorios, sessao
 from .trabalhador import laco
 
 ESTATICO = Path(__file__).parent / "estatico"
@@ -37,6 +37,7 @@ app.include_router(coletas.rota)
 app.include_router(capturas.rota)
 app.include_router(analise.rota)
 app.include_router(alertas.rota)
+app.include_router(relatorios.rota)
 app.mount("/estatico", StaticFiles(directory=ESTATICO), name="estatico")
 
 

@@ -55,6 +55,16 @@ Regras por alvo, avaliadas ao fim de cada coleta (`api/lynx_api/alertas.py`). Se
 
 Entidade nova, conta nova e pico só disparam a partir da segunda coleta do mesmo coletor: a primeira é a linha de base. Cada regra gera no máximo um alerta por coleta, com até 50 itens. Para pessoa, entidade nova e cruzamento não podem ser criados. Criar e apagar regra, disparo e leitura entram na auditoria. A console mostra o total por ler no menu e no título da aba.
 
+## Relatórios
+
+Gerados na ficha do alvo (`api/lynx_api/relatorio/`), em três formatos a partir dos mesmos dados:
+
+- **PDF**: capa preta com a marca, corpo branco para imprimir. Cadastro e base legal, resumo, linha do tempo com barras por dia ou semana, padrão de horário por conta, vínculos com as provas, alertas, capturas com o print e os hashes conferidos de novo na hora, coletas, histórico do alvo na auditoria e uma página de método e limites. Datas em UTC-3 (`LYNX_FUSO_HORAS`). Fonte DejaVu no Docker, Segoe UI ou Arial no Windows (`LYNX_FONTE_PDF` para trocar).
+- **JSON**: tudo, sem corte.
+- **CSV**: um ZIP com achados, linha do tempo, ligações, entidades, alertas, capturas e auditoria, em ponto e vírgula e UTF-8 com BOM. Célula que começa com `=`, `+`, `-`, `@`, tabulação ou retorno ganha um apóstrofo na frente, para texto coletado não virar fórmula.
+
+O **hash dos dados** é o SHA-256 do conteúdo em JSON canônico, sem quem gerou e quando: é o mesmo nos três formatos gerados do mesmo estado do alvo, e aparece na capa e no rodapé do PDF. O **hash do arquivo** de cada relatório fica na auditoria (`relatorio.gerado`). Na tela de auditoria, Conferir relatório lê o arquivo no navegador, calcula o hash e só manda o hash ao servidor, que responde se aquele arquivo saiu do Lynx, quando, por quem e de qual alvo. Texto coletado entra escapado no PDF: nada vindo de terceiros é interpretado como marcação. O relatório respeita os limites do modo pessoa.
+
 ## Regras que o código garante
 
 - Alvo sem finalidade de pelo menos 20 caracteres não entra.
@@ -74,7 +84,7 @@ Entidade nova, conta nova e pico só disparam a partir da segunda coleta do mesm
 4. Bluesky, Mastodon e Telegram público, e coleta contínua (pronto)
 5. Linha do tempo, padrão de horário e grafo (pronto)
 6. Alertas por regra, sem IA (pronto)
-7. Relatórios em JSON, CSV e PDF
+7. Relatórios em PDF, JSON e CSV, com conferência pelo hash (pronto)
 
 ## Fora do escopo, por desenho
 

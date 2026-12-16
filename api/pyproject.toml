@@ -1,6 +1,6 @@
 [project]
 name = "lynx-api"
-version = "0.4.0"
+version = "0.7.0"
 description = "Panthera Lynx: plataforma de OSINT com base legal e auditoria"
 requires-python = ">=3.12"
 license = "AGPL-3.0-only"
@@ -13,10 +13,11 @@ dependencies = [
   "httpx>=0.27",
   "beautifulsoup4>=4.12",
   "defusedxml>=0.7",
+  "reportlab>=4.2",
 ]
 
 [project.optional-dependencies]
-teste = ["pytest>=8"]
+teste = ["pytest>=8", "pypdf>=5"]
 
 [build-system]
 requires = ["setuptools>=75"]
