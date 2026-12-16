@@ -1,0 +1,7 @@
+.git
+.env
+**/.venv
+**/node_modules
+**/__pycache__
+**/dados
+api/lynx_api/estatico/console

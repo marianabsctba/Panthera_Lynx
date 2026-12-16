@@ -1,0 +1,14 @@
+import os
+from pathlib import Path
+
+# Sem variável, o banco é um SQLite local: dá pra rodar tudo sem Docker.
+BANCO = os.environ.get("LYNX_BANCO", f"sqlite:///{Path.cwd() / 'dados' / 'lynx.db'}")
+
+# Em produção, atrás de HTTPS, o cookie de sessão precisa ser Secure.
+COOKIE_SEGURO = os.environ.get("LYNX_COOKIE_SEGURO", "0") == "1"
+
+SESSAO_HORAS = int(os.environ.get("LYNX_SESSAO_HORAS", "8"))
+
+# Retenção padrão de um alvo quando o cadastro não informa outra.
+RETENCAO_PADRAO_DIAS = int(os.environ.get("LYNX_RETENCAO_PADRAO_DIAS", "90"))
+RETENCAO_MAXIMA_DIAS = int(os.environ.get("LYNX_RETENCAO_MAXIMA_DIAS", "365"))

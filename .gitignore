@@ -1,0 +1,9 @@
+.env
+dados/
+*.db
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+node_modules/
+api/lynx_api/estatico/console/

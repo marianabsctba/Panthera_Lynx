@@ -1,0 +1,29 @@
+services:
+  banco:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: lynx
+      POSTGRES_USER: lynx
+      POSTGRES_PASSWORD: ${LYNX_SENHA_BANCO:?defina LYNX_SENHA_BANCO no .env}
+    volumes:
+      - banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lynx -d lynx"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: .
+    environment:
+      LYNX_BANCO: postgresql+psycopg://lynx:${LYNX_SENHA_BANCO}@banco:5432/lynx
+      LYNX_COOKIE_SEGURO: ${LYNX_COOKIE_SEGURO:-0}
+    ports:
+      - "127.0.0.1:8700:8700"
+    depends_on:
+      banco:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  banco:

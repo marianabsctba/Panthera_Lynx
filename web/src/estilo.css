@@ -1,0 +1,49 @@
+:root {
+  --lynx-borda: var(--mantine-color-dark-4);
+  --lynx-painel: var(--mantine-color-dark-6);
+  /* Rosa metálico: faixas de claro e escuro imitam a luz batendo no metal. */
+  --metal-barra: linear-gradient(100deg, #3d0a2c 0%, #8a1560 22%, #c93d97 44%, #f08fcb 52%, #c32f8e 60%, #7d1257 80%, #340824 100%);
+  --metal-botao: linear-gradient(180deg, #d0348f 0%, #b5177a 48%, #960e63 52%, #a6146f 100%);
+  --metal-fino: linear-gradient(90deg, #a81a78, #ffb3e0 45%, #ff5fbd 60%, #a81a78);
+  --metal-texto: linear-gradient(100deg, #ff8fd2 0%, #ffe3f4 38%, #ff6cc6 62%, #ffc4e8 100%);
+}
+html, body, #raiz { height: 100%; }
+body { font-size: 14px; -webkit-font-smoothing: antialiased; }
+
+.mantine-Card-root { background: var(--lynx-painel); border-color: var(--lynx-borda); }
+.mantine-Table-thead th { color: var(--mantine-color-dark-2); font-weight: 500; font-size: 12px; white-space: nowrap; }
+.numero { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mantine-font-family-monospace); font-size: 12px; overflow-wrap: anywhere; }
+
+/* Barra superior */
+.barra-metal { background: var(--metal-barra) !important; border-bottom: 1px solid #ffb3e0 !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 1px 12px rgb(255 31 168 / 22%); }
+.barra-metal, .barra-metal .mantine-Text-root { color: #fff; text-shadow: 0 1px 1px rgb(0 0 0 / 45%); }
+
+/* Detalhes */
+.mantine-Title-root[data-order="1"] { width: fit-content; background: var(--metal-texto); background-clip: text; color: transparent; }
+.mantine-Button-root[data-variant="filled"]:not(:disabled):not([data-disabled]) { border: 1px solid #e873bd; background: var(--metal-botao); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 1px 2px rgb(0 0 0 / 40%); text-shadow: 0 1px 1px rgb(0 0 0 / 35%); }
+.mantine-Button-root[data-variant="filled"]:not(:disabled):not([data-disabled]):hover { filter: brightness(1.12); }
+.mantine-Switch-input:checked + .mantine-Switch-track { border-color: #e873bd; background: var(--metal-botao); }
+.mantine-SegmentedControl-indicator { background: var(--mantine-color-dark-4); box-shadow: inset 0 -2px 0 #ff8fd2; }
+
+/* Menu lateral */
+.menu-grupo { padding: 14px 12px 4px; color: var(--mantine-color-dark-3); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.menu-item { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--mantine-color-dark-1); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.menu-item:hover { background: var(--mantine-color-dark-5); color: var(--mantine-color-dark-0); }
+.menu-item[aria-current="page"] { background: linear-gradient(90deg, rgb(214 19 138 / 28%), rgb(214 19 138 / 6%)); color: #ffd1ec; font-weight: 500; }
+.menu-item[aria-current="page"]::before { position: absolute; top: 5px; bottom: 5px; left: 0; width: 3px; border-radius: 2px; background: linear-gradient(180deg, #ffd1ec, #ff5fbd 50%, #a81a78); content: ""; }
+.menu-item:focus-visible { outline: 2px solid var(--mantine-color-rosa-4); outline-offset: -2px; }
+
+/* O que é clicável precisa parecer clicável */
+.linha-clicavel { cursor: pointer; }
+.linha-clicavel:focus-visible { outline: 2px solid var(--mantine-color-rosa-4); outline-offset: -2px; }
+
+/* Assinatura */
+@font-face { font-family: "Mr De Haviland"; src: url("/estatico/fontes/MrDeHaviland-Regular.woff2") format("woff2"); font-display: swap; }
+.assinatura { padding: 12px 12px 4px; color: var(--mantine-color-dark-3); font-size: 11px; }
+.assinatura b { display: block; background: var(--metal-texto); background-clip: text; color: transparent; font-family: "Mr De Haviland", cursive; font-size: 26px; font-weight: 400; line-height: 1.1; }
+.assinatura-centro { padding: 4px 0 0; text-align: center; }
+
+/* Etiqueta de modo: metal da própria cor, nunca rosa */
+.etiqueta-modo { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+.etiqueta-modo i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 1px 1px rgb(255 255 255 / 45%), 0 0 6px currentColor; }

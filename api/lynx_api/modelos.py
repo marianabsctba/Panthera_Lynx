@@ -1,0 +1,82 @@
+import enum
+from datetime import datetime, timezone
+
+from sqlalchemy import JSON, Boolean, DateTime, Enum, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
+
+from .banco import Base
+
+
+def agora() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Modo(str, enum.Enum):
+    pessoa = "pessoa"
+    organizacao = "organizacao"
+    ator = "ator"
+
+
+class BaseLegal(str, enum.Enum):
+    """Hipóteses da LGPD que fazem sentido para uma investigação de segurança."""
+
+    consentimento = "consentimento"  # art. 7, I
+    obrigacao_legal = "obrigacao_legal"  # art. 7, II
+    exercicio_de_direitos = "exercicio_de_direitos"  # art. 7, VI
+    legitimo_interesse = "legitimo_interesse"  # art. 7, IX
+    prevencao_a_fraude = "prevencao_a_fraude"  # art. 11, II, g
+
+
+class Operador(Base):
+    __tablename__ = "operador"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    nome: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(200), unique=True)
+    senha_hash: Mapped[str] = mapped_column(String(300))
+    ativo: Mapped[bool] = mapped_column(Boolean, default=True)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+
+
+class Sessao(Base):
+    __tablename__ = "sessao"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    operador_id: Mapped[int] = mapped_column(ForeignKey("operador.id", ondelete="CASCADE"))
+    expira_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Alvo(Base):
+    __tablename__ = "alvo"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    modo: Mapped[Modo] = mapped_column(Enum(Modo, native_enum=False, length=20))
+    nome: Mapped[str] = mapped_column(String(200))
+    # Apelidos, domínios, e-mails e endereços que os coletores vão usar.
+    identificadores: Mapped[dict] = mapped_column(JSON, default=dict)
+    finalidade: Mapped[str] = mapped_column(Text)
+    base_legal: Mapped[BaseLegal] = mapped_column(Enum(BaseLegal, native_enum=False, length=30))
+    # Termo de consentimento, relatório de impacto, ofício: onde está o papel que sustenta a base legal.
+    evidencia_base_legal: Mapped[str] = mapped_column(Text, default="")
+    monitoramento_continuo: Mapped[bool] = mapped_column(Boolean, default=False)
+    retencao_dias: Mapped[int] = mapped_column(Integer)
+    criado_por: Mapped[int] = mapped_column(ForeignKey("operador.id"))
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+    expira_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class RegistroDeAuditoria(Base):
+    """Só cresce. Cada linha guarda o hash da anterior: apagar ou alterar uma quebra a corrente."""
+
+    __tablename__ = "auditoria"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    quando: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+    # Sem chave estrangeira: o registro sobrevive ao operador e ao alvo.
+    operador_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    operador_nome: Mapped[str] = mapped_column(String(120), default="sistema")
+    acao: Mapped[str] = mapped_column(String(60))
+    alvo_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    detalhe: Mapped[dict] = mapped_column(JSON, default=dict)
+    hash_anterior: Mapped[str] = mapped_column(String(64))
+    hash: Mapped[str] = mapped_column(String(64))
