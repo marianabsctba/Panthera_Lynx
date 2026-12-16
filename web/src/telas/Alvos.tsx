@@ -177,6 +177,7 @@ export const ACOES: Record<string, string> = {
   "operador.criado": "Operador criado",
   "coleta.pedida": "Pediu coleta",
   "coleta.agendada": "Coleta automática agendada",
+  "grafo.exportado": "Exportou o grafo",
   "coleta.concluida": "Coleta concluída",
   "coleta.falhou": "Coleta falhou",
   "captura.recebida": "Captura recebida",

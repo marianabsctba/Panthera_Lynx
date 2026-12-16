@@ -8,6 +8,8 @@ import { BASES_LEGAIS } from "../tema";
 import { ACOES, ROTULOS_IDENT, type Alvo, type Identificadores } from "./Alvos";
 import type { Registro } from "./Auditoria";
 import { Capturas, type Captura } from "./Capturas";
+import { Grafo } from "./Grafo";
+import { LinhaDoTempo } from "./LinhaDoTempo";
 
 interface Coletor {
   nome: string;
@@ -128,12 +130,16 @@ export function FichaDoAlvo({ id, aoFechar, aoApagar }: { id: number | null; aoF
               <Tabs.Tab value="resumo">Resumo</Tabs.Tab>
               <Tabs.Tab value="achados">Achados <Text span size="xs" c="dimmed" className="numero">{achados.length}</Text></Tabs.Tab>
               <Tabs.Tab value="capturas">Capturas <Text span size="xs" c="dimmed" className="numero">{capturas.length}</Text></Tabs.Tab>
+              <Tabs.Tab value="linha">Linha do tempo</Tabs.Tab>
+              <Tabs.Tab value="grafo">Grafo</Tabs.Tab>
               <Tabs.Tab value="coletas">Coletas</Tabs.Tab>
               <Tabs.Tab value="historico">Histórico</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="resumo" pt="md"><Resumo alvo={alvo} aoApagar={aoApagar} /></Tabs.Panel>
             <Tabs.Panel value="achados" pt="md"><Achados achados={achados} /></Tabs.Panel>
             <Tabs.Panel value="capturas" pt="md"><Capturas capturas={capturas} /></Tabs.Panel>
+            <Tabs.Panel value="linha" pt="md">{aba === "linha" && <LinhaDoTempo key={achados.length + capturas.length} alvoId={alvo.id} />}</Tabs.Panel>
+            <Tabs.Panel value="grafo" pt="md">{aba === "grafo" && <Grafo key={achados.length + capturas.length} alvoId={alvo.id} />}</Tabs.Panel>
             <Tabs.Panel value="coletas" pt="md"><Coletas alvo={alvo} coletas={coletas} aoPedir={() => recarregar()} /></Tabs.Panel>
             <Tabs.Panel value="historico" pt="md"><Historico registros={historico} /></Tabs.Panel>
           </Tabs>

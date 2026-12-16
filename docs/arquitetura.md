@@ -32,6 +32,16 @@ Para o que só aparece com login, quem navega é o operador, com a própria cont
 - O HTML capturado só é baixado, com `Content-Security-Policy: sandbox`; a console nunca o abre.
 - Recebimento e download de captura entram na auditoria.
 
+## Análise
+
+Calculada na hora a partir do que já foi coletado e capturado (`api/lynx_api/analise/`).
+
+- **Entidades** (`entidades.py`): e-mails, domínios (pelo domínio registrável), contas do Telegram e do fediverso citadas, carteiras de Bitcoin, Ethereum e Monero, e IPs públicos. Carteira de Bitcoin só entra se o dígito verificador bater (base58check ou bech32/bech32m). Telefone e documento não são extraídos. Em publicação, só o conteúdo conta: o título é o nome da própria conta.
+- **Linha do tempo** (`linha_do_tempo.py`): publicações, contas, resultados de busca e capturas numa ordem só. Cada evento diz de onde vem a data: publicada (a rede mostra), vista (primeira vez que o Lynx viu) ou capturada (relógio do navegador do operador). Na tela, barras por dia ou por semana e filtros por precisão, fonte e texto.
+- **Padrão de horário**: mapa dia da semana × hora, por conta, só com datas de publicação. O fuso é estimado pelo meio das seis horas seguidas com menos publicações, suposto como 4h locais; confiança alta pede pelo menos 200 publicações e quase nada na janela. É hipótese de trabalho. Não é calculado para pessoa.
+- **Grafo** (`grafo.py`): alvo, identificadores do cadastro, contas coletadas e entidades citadas. Toda ligação guarda as provas (os endereços onde foi vista). Marca as pontes (entidade citada por duas ou mais contas do alvo) e o que aparece em outros alvos de organização ou ator. Acima de 400 nós, ficam as entidades com mais provas. A tela usa forma para o tipo e cor para a origem (três cores validadas para daltonismo no fundo escuro), e exporta PNG e JSON com as provas; a exportação JSON entra na auditoria.
+- **Pessoa**: o grafo só tem o cadastro e as contas da própria pessoa. Nada citado nas publicações entra e não há cruzamento com outros alvos, para não montar rede de contatos.
+
 ## Regras que o código garante
 
 - Alvo sem finalidade de pelo menos 20 caracteres não entra.
@@ -49,7 +59,7 @@ Para o que só aparece com login, quem navega é o operador, com a própria cont
 2. Coletores de apelido e de buscador (pronto)
 3. Extensão de captura assistida (pronto)
 4. Bluesky, Mastodon e Telegram público, e coleta contínua (pronto)
-5. Linha do tempo e grafo
+5. Linha do tempo, padrão de horário e grafo (pronto)
 6. IA local e alertas
 7. Relatórios em JSON, CSV e PDF
 
