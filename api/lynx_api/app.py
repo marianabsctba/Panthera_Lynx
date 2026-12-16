@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -5,9 +6,11 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
+from . import config
 from .banco import Base, FabricaDeSessao, motor
 from .retencao import apagar_vencidos
-from .rotas import alvos, auditoria, sessao
+from .rotas import alvos, auditoria, coletas, sessao
+from .trabalhador import laco
 
 ESTATICO = Path(__file__).parent / "estatico"
 CONSOLE = ESTATICO / "console"
@@ -18,13 +21,19 @@ async def ciclo(_: FastAPI):
     Base.metadata.create_all(motor)
     with FabricaDeSessao() as s:
         apagar_vencidos(s)
+    parar = asyncio.Event()
+    tarefa = asyncio.create_task(laco(parar)) if config.TRABALHADOR_EMBUTIDO else None
     yield
+    if tarefa:
+        parar.set()
+        await tarefa
 
 
 app = FastAPI(title="Panthera Lynx", lifespan=ciclo, docs_url=None, redoc_url=None)
 app.include_router(sessao.rota)
 app.include_router(alvos.rota)
 app.include_router(auditoria.rota)
+app.include_router(coletas.rota)
 app.mount("/estatico", StaticFiles(directory=ESTATICO), name="estatico")
 
 

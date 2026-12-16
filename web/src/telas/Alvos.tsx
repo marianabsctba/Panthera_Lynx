@@ -1,13 +1,13 @@
-import { Alert, Badge, Button, Card, Divider, Drawer, Group, Modal, NumberInput, SegmentedControl, Select, Stack, Switch, Table, TagsInput, Text, Textarea, TextInput } from "@mantine/core";
-import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { Alert, Button, Card, Group, Modal, NumberInput, SegmentedControl, Select, Stack, Switch, Table, TagsInput, Text, Textarea, TextInput } from "@mantine/core";
+import { IconPlus } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
-import { data, detalhe, enviar, ler, useDados } from "../api";
-import { Cabecalho, EtiquetaDeModo, Hash } from "../componentes";
+import { data, detalhe, enviar, useDados } from "../api";
+import { Cabecalho, EtiquetaDeModo } from "../componentes";
 import { BASES_LEGAIS, MODOS, type BaseLegal, type Modo } from "../tema";
-import type { Registro } from "./Auditoria";
+import { FichaDoAlvo } from "./FichaDoAlvo";
 
-interface Identificadores {
+export interface Identificadores {
   apelidos: string[];
   dominios: string[];
   emails: string[];
@@ -28,7 +28,7 @@ export interface Alvo {
   expira_em: string;
 }
 
-const ROTULOS_IDENT: Record<keyof Identificadores, string> = { apelidos: "Apelidos", dominios: "Domínios", emails: "E-mails", enderecos: "Endereços públicos" };
+export const ROTULOS_IDENT: Record<keyof Identificadores, string> = { apelidos: "Apelidos", dominios: "Domínios", emails: "E-mails", enderecos: "Endereços públicos" };
 
 export function Alvos() {
   const [filtro, setFiltro] = useState<"todos" | Modo>("todos");
@@ -167,84 +167,6 @@ function NovoAlvo({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoFechar: ()
   );
 }
 
-function FichaDoAlvo({ id, aoFechar, aoApagar }: { id: number | null; aoFechar: () => void; aoApagar: () => void }) {
-  const [alvo, setAlvo] = useState<Alvo | null>(null);
-  const [historico, setHistorico] = useState<Registro[]>([]);
-  const [confirmar, setConfirmar] = useState(false);
-
-  useEffect(() => {
-    setAlvo(null);
-    setHistorico([]);
-    setConfirmar(false);
-    if (id === null) return;
-    // Abrir a ficha gera um registro de consulta: o histórico vem depois, já com ele.
-    ler<Alvo>(`/api/alvos/${id}`).then((a) => {
-      setAlvo(a);
-      return ler<Registro[]>(`/api/auditoria?alvo_id=${id}`).then(setHistorico);
-    }).catch(() => undefined);
-  }, [id]);
-
-  const apagar = async () => {
-    const r = await enviar(`/api/alvos/${id}`, undefined, "DELETE");
-    if (r.ok) aoApagar();
-  };
-
-  return (
-    <Drawer opened={id !== null} onClose={aoFechar} title={alvo?.nome ?? ""}>
-      {alvo && (
-        <Stack gap="md">
-          <Group gap="sm">
-            <EtiquetaDeModo modo={alvo.modo} />
-            {alvo.monitoramento_continuo && <Badge size="sm" variant="light">Contínuo</Badge>}
-          </Group>
-          <Campo rotulo="Finalidade">{alvo.finalidade}</Campo>
-          <Campo rotulo="Base legal">{BASES_LEGAIS[alvo.base_legal]}</Campo>
-          {alvo.evidencia_base_legal && <Campo rotulo="Evidência da base legal">{alvo.evidencia_base_legal}</Campo>}
-          {(Object.keys(ROTULOS_IDENT) as (keyof Identificadores)[]).map((k) => alvo.identificadores[k]?.length ? (
-            <Campo key={k} rotulo={ROTULOS_IDENT[k]}><span className="mono">{alvo.identificadores[k].join(", ")}</span></Campo>
-          ) : null)}
-          <Campo rotulo="Retenção">{alvo.retencao_dias} dias, apaga em {data(alvo.expira_em)}</Campo>
-
-          <Divider label="Histórico" labelPosition="left" />
-          <Table>
-            <Table.Tbody>
-              {historico.map((h) => (
-                <Table.Tr key={h.id}>
-                  <Table.Td className="numero">{data(h.quando)}</Table.Td>
-                  <Table.Td>{h.operador_nome}</Table.Td>
-                  <Table.Td>{ACOES[h.acao] ?? h.acao}</Table.Td>
-                  <Table.Td><Hash valor={h.hash} /></Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-
-          <Group justify="flex-end">
-            {confirmar ? (
-              <>
-                <Text size="sm">Apagar o alvo e tudo o que foi coletado?</Text>
-                <Button variant="subtle" color="gray" onClick={() => setConfirmar(false)}>Cancelar</Button>
-                <Button color="red" variant="filled" onClick={apagar}>Apagar</Button>
-              </>
-            ) : (
-              <Button leftSection={<IconTrash size={14} />} onClick={() => setConfirmar(true)}>Apagar alvo</Button>
-            )}
-          </Group>
-        </Stack>
-      )}
-    </Drawer>
-  );
-}
-
-function Campo({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
-  return (
-    <Stack gap={2}>
-      <Text size="xs" c="dimmed">{rotulo}</Text>
-      <Text size="sm" style={{ whiteSpace: "pre-wrap" }}>{children}</Text>
-    </Stack>
-  );
-}
-
 export const ACOES: Record<string, string> = {
   "alvo.criado": "Cadastrou o alvo",
   "alvo.consultado": "Abriu a ficha",
@@ -253,4 +175,7 @@ export const ACOES: Record<string, string> = {
   "sessao.entrou": "Entrou",
   "sessao.falha": "Tentativa de entrada recusada",
   "operador.criado": "Operador criado",
+  "coleta.pedida": "Pediu coleta",
+  "coleta.concluida": "Coleta concluída",
+  "coleta.falhou": "Coleta falhou",
 };

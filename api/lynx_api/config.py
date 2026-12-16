@@ -12,3 +12,6 @@ SESSAO_HORAS = int(os.environ.get("LYNX_SESSAO_HORAS", "8"))
 # Retenção padrão de um alvo quando o cadastro não informa outra.
 RETENCAO_PADRAO_DIAS = int(os.environ.get("LYNX_RETENCAO_PADRAO_DIAS", "90"))
 RETENCAO_MAXIMA_DIAS = int(os.environ.get("LYNX_RETENCAO_MAXIMA_DIAS", "365"))
+
+# A API roda o trabalhador da fila no mesmo processo. Com 0, ele roda à parte: python -m lynx_api.trabalhador
+TRABALHADOR_EMBUTIDO = os.environ.get("LYNX_TRABALHADOR_EMBUTIDO", "1") == "1"

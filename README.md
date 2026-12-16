@@ -47,7 +47,13 @@ cd api && .venv/bin/python -m pytest
 
 ## Estado
 
-Etapa 1 pronta: cadastro de alvo com base legal, sessão de operador, auditoria selada e apagamento por retenção. As próximas etapas estão em [docs/arquitetura.md](docs/arquitetura.md).
+Etapas 1 e 2 prontas: cadastro de alvo com base legal, sessão de operador, auditoria selada, apagamento por retenção, e os coletores de apelido (20 sites conferidos) e de buscador, com fila e achados na ficha do alvo. As próximas etapas estão em [docs/arquitetura.md](docs/arquitetura.md).
+
+Para conferir a lista de sites contra os sites reais:
+
+```sh
+cd api && .venv/bin/python -m lynx_api.coleta.autoteste
+```
 
 ## Licença
 

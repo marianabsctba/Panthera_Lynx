@@ -1,7 +1,7 @@
 import enum
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Boolean, DateTime, Enum, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, Enum, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .banco import Base
@@ -63,6 +63,53 @@ class Alvo(Base):
     criado_por: Mapped[int] = mapped_column(ForeignKey("operador.id"))
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
     expira_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class EstadoDaColeta(str, enum.Enum):
+    pendente = "pendente"
+    em_andamento = "em_andamento"
+    concluida = "concluida"
+    falhou = "falhou"
+
+
+class Coleta(Base):
+    """Uma execução de um coletor sobre um alvo. A tabela é a própria fila: o trabalhador pega as pendentes."""
+
+    __tablename__ = "coleta"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    alvo_id: Mapped[int] = mapped_column(ForeignKey("alvo.id", ondelete="CASCADE"), index=True)
+    coletor: Mapped[str] = mapped_column(String(40))
+    estado: Mapped[EstadoDaColeta] = mapped_column(Enum(EstadoDaColeta, native_enum=False, length=20), default=EstadoDaColeta.pendente, index=True)
+    pedida_por: Mapped[int | None] = mapped_column(ForeignKey("operador.id"), nullable=True)
+    pedida_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+    iniciada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    terminada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Contagens e avisos (site bloqueou, buscador pediu verificação), pra tela mostrar o que ficou de fora.
+    resumo: Mapped[dict] = mapped_column(JSON, default=dict)
+    erro: Mapped[str] = mapped_column(Text, default="")
+
+
+class Achado(Base):
+    """Algo encontrado em fonte aberta. Repetido em outra coleta, só atualiza quando foi visto pela última vez."""
+
+    __tablename__ = "achado"
+    __table_args__ = (UniqueConstraint("alvo_id", "coletor", "url", name="achado_unico"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    alvo_id: Mapped[int] = mapped_column(ForeignKey("alvo.id", ondelete="CASCADE"), index=True)
+    coleta_id: Mapped[int | None] = mapped_column(ForeignKey("coleta.id", ondelete="SET NULL"), nullable=True)
+    coletor: Mapped[str] = mapped_column(String(40))
+    tipo: Mapped[str] = mapped_column(String(30))  # conta, resultado_de_busca
+    fonte: Mapped[str] = mapped_column(String(120))  # site ou buscador
+    url: Mapped[str] = mapped_column(String(2000))
+    titulo: Mapped[str] = mapped_column(String(500), default="")
+    trecho: Mapped[str] = mapped_column(Text, default="")
+    dados: Mapped[dict] = mapped_column(JSON, default=dict)
+    # Hash do que foi visto: se a página mudar, a próxima coleta registra outro valor.
+    hash_conteudo: Mapped[str] = mapped_column(String(64))
+    primeira_vez: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+    ultima_vez: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
 
 
 class RegistroDeAuditoria(Base):
