@@ -6,6 +6,7 @@ import pytest
 
 _pasta = tempfile.mkdtemp(prefix="lynx-teste-")
 os.environ["LYNX_TRABALHADOR_EMBUTIDO"] = "0"
+os.environ["LYNX_ARQUIVOS"] = str(Path(_pasta) / "arquivos")
 os.environ["LYNX_BANCO"] = f"sqlite:///{Path(_pasta) / 'teste.db'}"
 
 from fastapi.testclient import TestClient  # noqa: E402

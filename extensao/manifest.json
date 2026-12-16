@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Panthera Lynx: captura assistida",
+  "version": "0.3.0",
+  "description": "Grava a página que você está vendo, com print, HTML e hash, na ficha de um alvo do Panthera Lynx.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],
+  "optional_host_permissions": ["https://*/*"],
+  "action": {
+    "default_title": "Panthera Lynx",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icones/pantera-16.png", "32": "icones/pantera-32.png", "48": "icones/pantera-48.png" }
+  },
+  "icons": { "16": "icones/pantera-16.png", "32": "icones/pantera-32.png", "48": "icones/pantera-48.png", "128": "icones/pantera-128.png" }
+}

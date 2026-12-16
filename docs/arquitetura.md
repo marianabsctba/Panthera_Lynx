@@ -15,6 +15,17 @@
 
 Cada achado guarda primeira e última vez em que foi visto e o hash do que foi visto. Coletar de novo não duplica.
 
+## Captura assistida
+
+Para o que só aparece com login, quem navega é o operador, com a própria conta. A extensão (`extensao/`) grava a aba ativa quando ele clica: print da parte visível, HTML, texto selecionado e nota.
+
+- Autenticação por chave própria (`lynx_ext_...`), gerada na console, guardada só como hash, uma ativa por operador. A chave só lista alvos e envia capturas.
+- A extensão calcula o SHA-256 do print e do HTML; o servidor recalcula e recusa se não bater. Só PNG, só páginas http ou https.
+- Os arquivos ficam em `LYNX_ARQUIVOS/alvo-N/`, com o hash como nome, e são apagados com o alvo (na exclusão e na retenção).
+- Cada captura tem um selo: o hash do conjunto (endereço, título, nota, hora do navegador, hora do servidor, hashes dos arquivos). A console confere print, HTML e selo a qualquer momento.
+- O HTML capturado só é baixado, com `Content-Security-Policy: sandbox`; a console nunca o abre.
+- Recebimento e download de captura entram na auditoria.
+
 ## Regras que o código garante
 
 - Alvo sem finalidade de pelo menos 20 caracteres não entra.
@@ -30,7 +41,7 @@ Cada achado guarda primeira e última vez em que foi visto e o hash do que foi v
 
 1. Esqueleto, cadastro de alvo e auditoria (pronto)
 2. Coletores de apelido e de buscador (pronto)
-3. Extensão de captura assistida
+3. Extensão de captura assistida (pronto)
 4. Bluesky, Mastodon e Telegram público
 5. Linha do tempo e grafo
 6. IA local e alertas

@@ -3,12 +3,12 @@ import hmac
 import secrets
 from datetime import timedelta
 
-from fastapi import Cookie, Depends, HTTPException, Response
+from fastapi import Cookie, Depends, Header, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from . import config
 from .banco import sessao_do_banco
-from .modelos import Operador, Sessao, agora
+from .modelos import ChaveDaExtensao, Operador, Sessao, agora
 
 COOKIE = "lynx_sessao"
 
@@ -63,4 +63,33 @@ def operador_atual(lynx_sessao: str | None = Cookie(default=None), s: Session = 
     operador = s.get(Operador, sessao.operador_id)
     if not operador or not operador.ativo:
         raise HTTPException(401, "Operador inativo.")
+    return operador
+
+
+PREFIXO_DA_CHAVE = "lynx_ext_"
+
+
+def gerar_chave_da_extensao(s: Session, operador: Operador) -> str:
+    """Uma chave ativa por operador: gerar outra revoga a anterior. Só o hash fica guardado."""
+    for antiga in s.query(ChaveDaExtensao).filter_by(operador_id=operador.id, revogada=False):
+        antiga.revogada = True
+    chave = PREFIXO_DA_CHAVE + secrets.token_urlsafe(32)
+    s.add(ChaveDaExtensao(operador_id=operador.id, hash=_hash_do_token(chave)))
+    return chave
+
+
+def operador_da_extensao(authorization: str | None = Header(default=None), s: Session = Depends(sessao_do_banco)) -> Operador:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(401, "Sem chave da extensão.")
+    chave = authorization.removeprefix("Bearer ").strip()
+    if not chave.startswith(PREFIXO_DA_CHAVE):
+        raise HTTPException(401, "Chave inválida.")
+    registro = s.query(ChaveDaExtensao).filter_by(hash=_hash_do_token(chave), revogada=False).first()
+    if not registro:
+        raise HTTPException(401, "Chave inválida ou revogada.")
+    operador = s.get(Operador, registro.operador_id)
+    if not operador or not operador.ativo:
+        raise HTTPException(401, "Operador inativo.")
+    registro.usada_em = agora()
+    s.commit()
     return operador

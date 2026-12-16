@@ -48,6 +48,8 @@ class Sessao(Base):
 
 class Alvo(Base):
     __tablename__ = "alvo"
+    # Número de alvo apagado nunca volta: senão o histórico da auditoria de dois alvos se mistura.
+    __table_args__ = {"sqlite_autoincrement": True}
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     modo: Mapped[Modo] = mapped_column(Enum(Modo, native_enum=False, length=20))
@@ -76,6 +78,7 @@ class Coleta(Base):
     """Uma execução de um coletor sobre um alvo. A tabela é a própria fila: o trabalhador pega as pendentes."""
 
     __tablename__ = "coleta"
+    __table_args__ = {"sqlite_autoincrement": True}
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     alvo_id: Mapped[int] = mapped_column(ForeignKey("alvo.id", ondelete="CASCADE"), index=True)
@@ -110,6 +113,45 @@ class Achado(Base):
     hash_conteudo: Mapped[str] = mapped_column(String(64))
     primeira_vez: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
     ultima_vez: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+
+
+class ChaveDaExtensao(Base):
+    """Chave que a extensão de captura usa. Só lista alvos e envia capturas; não abre a console."""
+
+    __tablename__ = "chave_extensao"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    operador_id: Mapped[int] = mapped_column(ForeignKey("operador.id", ondelete="CASCADE"), index=True)
+    hash: Mapped[str] = mapped_column(String(64), unique=True)
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+    usada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revogada: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Captura(Base):
+    """O que o operador viu, navegando com a própria conta, gravado pela extensão: print da tela e HTML."""
+
+    __tablename__ = "captura"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    alvo_id: Mapped[int] = mapped_column(ForeignKey("alvo.id", ondelete="CASCADE"), index=True)
+    operador_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    operador_nome: Mapped[str] = mapped_column(String(120))
+    url: Mapped[str] = mapped_column(String(2000))
+    titulo: Mapped[str] = mapped_column(String(500), default="")
+    nota: Mapped[str] = mapped_column(Text, default="")
+    texto_selecionado: Mapped[str] = mapped_column(Text, default="")
+    # Relógio do navegador e do servidor: os dois ficam, a diferença também é informação.
+    capturada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    recebida_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+    imagem_sha256: Mapped[str] = mapped_column(String(64))
+    imagem_bytes: Mapped[int] = mapped_column(Integer)
+    html_sha256: Mapped[str] = mapped_column(String(64))
+    html_bytes: Mapped[int] = mapped_column(Integer)
+    agente: Mapped[str] = mapped_column(String(400), default="")
+    # Hash do conjunto (endereço, horários, hashes dos arquivos): sela a captura inteira.
+    hash_manifesto: Mapped[str] = mapped_column(String(64))
 
 
 class RegistroDeAuditoria(Base):

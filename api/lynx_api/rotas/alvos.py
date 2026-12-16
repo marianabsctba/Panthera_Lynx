@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .. import arquivos
 from ..auditoria import registrar
 from ..banco import sessao_do_banco
 from ..esquemas import AlvoSaida, NovoAlvo
@@ -68,3 +69,4 @@ def apagar(alvo_id: int, operador: Operador = Depends(operador_atual), s: Sessio
     registrar(s, "alvo.apagado", operador, alvo.id, {"modo": alvo.modo.value})
     s.delete(alvo)
     s.commit()
+    arquivos.apagar_do_alvo(alvo_id)

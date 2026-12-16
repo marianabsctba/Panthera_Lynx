@@ -47,3 +47,8 @@ body { font-size: 14px; -webkit-font-smoothing: antialiased; }
 /* Etiqueta de modo: metal da própria cor, nunca rosa */
 .etiqueta-modo { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
 .etiqueta-modo i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 1px 1px rgb(255 255 255 / 45%), 0 0 6px currentColor; }
+
+/* Miniatura do print: clicável, amplia */
+.miniatura { flex: none; width: 160px; height: 100px; padding: 0; overflow: hidden; border: 1px solid var(--lynx-borda); border-radius: 6px; background: var(--mantine-color-dark-7); cursor: zoom-in; }
+.miniatura:hover { border-color: #e873bd; }
+.miniatura img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }

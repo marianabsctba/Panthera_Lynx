@@ -47,7 +47,7 @@ cd api && .venv/bin/python -m pytest
 
 ## Estado
 
-Etapas 1 e 2 prontas: cadastro de alvo com base legal, sessão de operador, auditoria selada, apagamento por retenção, e os coletores de apelido (20 sites conferidos) e de buscador, com fila e achados na ficha do alvo. As próximas etapas estão em [docs/arquitetura.md](docs/arquitetura.md).
+Etapas 1 a 3 prontas: cadastro de alvo com base legal, sessão de operador, auditoria selada, apagamento por retenção, coletores de apelido (20 sites conferidos) e de buscador com fila e achados na ficha do alvo, e a extensão de captura assistida ([extensao/README.md](extensao/README.md)). As próximas etapas estão em [docs/arquitetura.md](docs/arquitetura.md).
 
 Para conferir a lista de sites contra os sites reais:
 

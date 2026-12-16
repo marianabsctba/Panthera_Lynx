@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <title>Panthera Lynx</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <header class="barra-metal">
+      <img src="icones/pantera-32.png" alt="">
+      <span>Panthera Lynx</span>
+      <button id="abrir-config" class="discreto" type="button" title="Conexão" hidden>⚙</button>
+    </header>
+
+    <main>
+      <section id="config" hidden>
+        <h1>Conectar</h1>
+        <p class="ajuda">Gere a chave na console, no menu da sua conta, em Chave da extensão.</p>
+        <label>Servidor <input id="servidor" type="url" value="http://127.0.0.1:8700" autocomplete="off"></label>
+        <label>Chave <input id="chave" type="password" autocomplete="off" placeholder="lynx_ext_..."></label>
+        <div class="acoes">
+          <button id="desconectar" class="discreto" type="button" hidden>Desconectar</button>
+          <button id="salvar" class="principal" type="button">Conectar</button>
+        </div>
+      </section>
+
+      <section id="captura" hidden>
+        <h1>Capturar esta página</h1>
+        <div class="pagina">
+          <div id="pagina-titulo" class="titulo"></div>
+          <div id="pagina-url" class="mono"></div>
+        </div>
+        <label>Alvo <select id="alvo"></select></label>
+        <label>Nota <textarea id="nota" rows="3" placeholder="O que esta página mostra"></textarea></label>
+        <p class="ajuda">Grava o que está visível na tela, o HTML da página e o texto que você tiver selecionado.</p>
+        <div class="acoes">
+          <button id="capturar" class="principal" type="button">Capturar</button>
+        </div>
+      </section>
+
+      <div id="mensagem" role="status" hidden></div>
+    </main>
+
+    <footer class="assinatura">Powered by<b>Mariana BS</b></footer>
+    <script src="popup.js"></script>
+  </body>
+</html>

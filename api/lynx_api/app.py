@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from . import config
 from .banco import Base, FabricaDeSessao, motor
 from .retencao import apagar_vencidos
-from .rotas import alvos, auditoria, coletas, sessao
+from .rotas import alvos, auditoria, capturas, coletas, sessao
 from .trabalhador import laco
 
 ESTATICO = Path(__file__).parent / "estatico"
@@ -34,6 +34,7 @@ app.include_router(sessao.rota)
 app.include_router(alvos.rota)
 app.include_router(auditoria.rota)
 app.include_router(coletas.rota)
+app.include_router(capturas.rota)
 app.mount("/estatico", StaticFiles(directory=ESTATICO), name="estatico")
 
 
@@ -43,10 +44,11 @@ async def cabecalhos(request: Request, chamar):
     resposta.headers["X-Content-Type-Options"] = "nosniff"
     resposta.headers["Referrer-Policy"] = "no-referrer"
     resposta.headers["X-Frame-Options"] = "DENY"
-    resposta.headers["Content-Security-Policy"] = (
+    # Rota que define a própria política (o download do HTML capturado usa sandbox) fica com a dela.
+    resposta.headers.setdefault("Content-Security-Policy", (
         "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; "
         "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
-    )
+    ))
     if request.url.path.startswith("/api/"):
         resposta.headers["Cache-Control"] = "no-store"
     return resposta

@@ -1,0 +1,45 @@
+:root {
+  --fundo: #0c0c0e;
+  --painel: #1a1a1e;
+  --borda: #34343a;
+  --texto: #ececee;
+  --apagado: #9b9ba3;
+  --metal-barra: linear-gradient(100deg, #3d0a2c 0%, #8a1560 22%, #c93d97 44%, #f08fcb 52%, #c32f8e 60%, #7d1257 80%, #340824 100%);
+  --metal-botao: linear-gradient(180deg, #d0348f 0%, #b5177a 48%, #960e63 52%, #a6146f 100%);
+  --metal-texto: linear-gradient(100deg, #ff8fd2 0%, #ffe3f4 38%, #ff6cc6 62%, #ffc4e8 100%);
+}
+@font-face { font-family: "Mr De Haviland"; src: url("fontes/MrDeHaviland-Regular.woff2") format("woff2"); }
+
+* { box-sizing: border-box; }
+body { width: 360px; margin: 0; background: var(--fundo); color: var(--texto); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+.barra-metal { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; background: var(--metal-barra); border-bottom: 1px solid #ffb3e0; box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 1px 12px rgb(255 31 168 / 22%); color: #fff; font-weight: 600; text-shadow: 0 1px 1px rgb(0 0 0 / 45%); }
+.barra-metal img { width: 22px; height: 22px; border-radius: 4px; }
+.barra-metal span { flex: 1; }
+
+main { padding: 14px 14px 4px; }
+h1 { width: fit-content; margin: 0 0 10px; background: var(--metal-texto); background-clip: text; -webkit-background-clip: text; color: transparent; font-size: 16px; font-weight: 600; }
+label { display: block; margin-bottom: 10px; color: var(--apagado); font-size: 12px; }
+input, select, textarea { display: block; width: 100%; margin-top: 4px; padding: 7px 9px; border: 1px solid var(--borda); border-radius: 6px; background: var(--painel); color: var(--texto); font: inherit; }
+input:focus, select:focus, textarea:focus { border-color: #e873bd; outline: none; }
+textarea { resize: vertical; }
+
+.ajuda { margin: 0 0 10px; color: var(--apagado); font-size: 12px; }
+.pagina { margin-bottom: 10px; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 6px; background: var(--painel); }
+.titulo { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.mono { overflow-wrap: anywhere; color: var(--apagado); font: 11px ui-monospace, "Cascadia Code", Consolas, monospace; }
+
+.acoes { display: flex; justify-content: flex-end; gap: 8px; }
+button { padding: 7px 14px; border: 1px solid var(--borda); border-radius: 6px; background: var(--painel); color: var(--texto); font: inherit; cursor: pointer; }
+button.principal { border-color: #e873bd; background: var(--metal-botao); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 1px 2px rgb(0 0 0 / 40%); color: #fff; font-weight: 500; text-shadow: 0 1px 1px rgb(0 0 0 / 35%); }
+button.principal:hover { filter: brightness(1.12); }
+button.principal:disabled { opacity: .5; filter: none; cursor: default; }
+button.discreto { border-color: transparent; background: none; color: var(--apagado); }
+.barra-metal button.discreto { padding: 2px 6px; color: #fff; font-size: 15px; }
+
+#mensagem { margin: 10px 0 4px; padding: 8px 10px; border-radius: 6px; font-size: 12px; overflow-wrap: anywhere; }
+#mensagem.ok { border: 1px solid #1f6f5c; background: #0f2a24; }
+#mensagem.erro { border: 1px solid #8a2b2b; background: #2a1212; }
+
+.assinatura { padding: 6px 0 10px; color: #6f6f77; font-size: 11px; text-align: center; }
+.assinatura b { display: block; background: var(--metal-texto); background-clip: text; -webkit-background-clip: text; color: transparent; font-family: "Mr De Haviland", cursive; font-size: 26px; font-weight: 400; line-height: 1.1; }

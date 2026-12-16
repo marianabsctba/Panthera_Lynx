@@ -178,4 +178,8 @@ export const ACOES: Record<string, string> = {
   "coleta.pedida": "Pediu coleta",
   "coleta.concluida": "Coleta concluída",
   "coleta.falhou": "Coleta falhou",
+  "captura.recebida": "Captura recebida",
+  "captura.baixada": "Baixou o HTML de uma captura",
+  "chave.criada": "Gerou chave da extensão",
+  "chave.revogada": "Revogou chave da extensão",
 };

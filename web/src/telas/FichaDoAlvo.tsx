@@ -7,6 +7,7 @@ import { EtiquetaDeModo, Hash } from "../componentes";
 import { BASES_LEGAIS } from "../tema";
 import { ACOES, ROTULOS_IDENT, type Alvo, type Identificadores } from "./Alvos";
 import type { Registro } from "./Auditoria";
+import { Capturas, type Captura } from "./Capturas";
 
 interface Coletor {
   nome: string;
@@ -53,14 +54,17 @@ export function FichaDoAlvo({ id, aoFechar, aoApagar }: { id: number | null; aoF
   const [coletas, setColetas] = useState<Coleta[]>([]);
   const [achados, setAchados] = useState<Achado[]>([]);
   const [historico, setHistorico] = useState<Registro[]>([]);
+  const [capturas, setCapturas] = useState<Captura[]>([]);
 
   const recarregar = useCallback(async () => {
     if (id === null) return;
-    const [c, a, h] = await Promise.all([
+    const [c, a, h, cap] = await Promise.all([
       ler<Coleta[]>(`/api/alvos/${id}/coletas`),
       ler<Achado[]>(`/api/alvos/${id}/achados`),
       ler<Registro[]>(`/api/auditoria?alvo_id=${id}`),
+      ler<Captura[]>(`/api/alvos/${id}/capturas`),
     ]);
+    setCapturas(cap);
     setColetas(c);
     setAchados(a);
     setHistorico(h);
@@ -72,6 +76,7 @@ export function FichaDoAlvo({ id, aoFechar, aoApagar }: { id: number | null; aoF
     setColetas([]);
     setAchados([]);
     setHistorico([]);
+    setCapturas([]);
     if (id === null) return;
     // Abrir a ficha gera um registro de consulta: o resto vem depois, já com ele no histórico.
     ler<Alvo>(`/api/alvos/${id}`).then((a) => { setAlvo(a); return recarregar(); }).catch(() => undefined);
@@ -98,11 +103,13 @@ export function FichaDoAlvo({ id, aoFechar, aoApagar }: { id: number | null; aoF
             <Tabs.List>
               <Tabs.Tab value="resumo">Resumo</Tabs.Tab>
               <Tabs.Tab value="achados">Achados <Text span size="xs" c="dimmed" className="numero">{achados.length}</Text></Tabs.Tab>
+              <Tabs.Tab value="capturas">Capturas <Text span size="xs" c="dimmed" className="numero">{capturas.length}</Text></Tabs.Tab>
               <Tabs.Tab value="coletas">Coletas</Tabs.Tab>
               <Tabs.Tab value="historico">Histórico</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="resumo" pt="md"><Resumo alvo={alvo} aoApagar={aoApagar} /></Tabs.Panel>
             <Tabs.Panel value="achados" pt="md"><Achados achados={achados} /></Tabs.Panel>
+            <Tabs.Panel value="capturas" pt="md"><Capturas capturas={capturas} /></Tabs.Panel>
             <Tabs.Panel value="coletas" pt="md"><Coletas alvo={alvo} coletas={coletas} aoPedir={() => recarregar()} /></Tabs.Panel>
             <Tabs.Panel value="historico" pt="md"><Historico registros={historico} /></Tabs.Panel>
           </Tabs>

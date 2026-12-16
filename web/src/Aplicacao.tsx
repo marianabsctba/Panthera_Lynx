@@ -1,9 +1,10 @@
 import { AppShell, Avatar, Box, Burger, Center, Group, Loader, Menu, ScrollArea, Text, UnstyledButton } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconChevronDown, IconListCheck, IconLogout, IconTarget, type Icon } from "@tabler/icons-react";
+import { IconChevronDown, IconKey, IconListCheck, IconLogout, IconTarget, type Icon } from "@tabler/icons-react";
 import { useCallback, useEffect, useState, type ComponentType } from "react";
 
 import { enviar, ler, type Operador } from "./api";
+import { ChaveDaExtensao } from "./ChaveDaExtensao";
 import { Entrada } from "./Entrada";
 import { Alvos } from "./telas/Alvos";
 import { Auditoria } from "./telas/Auditoria";
@@ -28,6 +29,7 @@ export function Aplicacao() {
   const [fase, setFase] = useState<"carregando" | "entrada" | "dentro">("carregando");
   const [vista, setVista] = useState(vistaDoEndereco);
   const [aberto, { toggle, close }] = useDisclosure();
+  const [verChave, setVerChave] = useState(false);
 
   const abrir = useCallback(() => {
     ler<Operador>("/api/eu").then(
@@ -86,6 +88,8 @@ export function Aplicacao() {
               </UnstyledButton>
             </Menu.Target>
             <Menu.Dropdown>
+              <Menu.Item fz="sm" leftSection={<IconKey size={14} />} onClick={() => setVerChave(true)}>Chave da extensão</Menu.Item>
+              <Menu.Divider />
               <Menu.Item fz="sm" leftSection={<IconLogout size={14} />} onClick={sair}>Sair</Menu.Item>
             </Menu.Dropdown>
           </Menu>
@@ -111,6 +115,8 @@ export function Aplicacao() {
         </ScrollArea>
         <div className="assinatura">Powered by<b>Mariana BS</b></div>
       </AppShell.Navbar>
+
+      <ChaveDaExtensao aberta={verChave} aoFechar={() => setVerChave(false)} />
 
       <AppShell.Main style={{ background: "var(--mantine-color-dark-8)" }}>
         <Box maw={1400} mx="auto"><Tela /></Box>
